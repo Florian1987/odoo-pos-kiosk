@@ -13,6 +13,8 @@ AUTO_OPEN_CLIENT_DISPLAY=false
 
 # --- AFFICHAGE & ÉCRANS ---
 SCREEN_POS_OUTPUT="HDMI-1"
+SCREEN_POS_OUTPUT="HDMI-1"
+SCREEN_POS_ROTATION="normal"        # Valeurs : normal (0°), inverted (180°), left (90° gauche), right (270° droite)
 ENABLE_CLIENT_SCREEN=true
 SCREEN_CLIENT_OUTPUT="HDMI-2"
 SCREEN_CLIENT_POSITION="right-of"   # Valeurs : right-of, left-of, above, below

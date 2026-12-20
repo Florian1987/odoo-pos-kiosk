@@ -28,6 +28,7 @@ ADMIN_USER="si"
 URL_POS="https://odoo.com"
 AUTO_OPEN_CLIENT_DISPLAY=false
 SCREEN_POS_OUTPUT="HDMI-1"
+SCREEN_POS_ROTATION="normal"
 ENABLE_CLIENT_SCREEN=true
 SCREEN_CLIENT_OUTPUT="HDMI-2"
 SCREEN_CLIENT_POSITION="right-of"
@@ -70,6 +71,7 @@ ADMIN_USER="$ADMIN_USER"
 URL_POS="$URL_POS"
 AUTO_OPEN_CLIENT_DISPLAY=$AUTO_OPEN_CLIENT_DISPLAY
 SCREEN_POS_OUTPUT="$SCREEN_POS_OUTPUT"
+SCREEN_POS_ROTATION="$SCREEN_POS_ROTATION"
 ENABLE_CLIENT_SCREEN=$ENABLE_CLIENT_SCREEN
 SCREEN_CLIENT_OUTPUT="$SCREEN_CLIENT_OUTPUT"
 SCREEN_CLIENT_POSITION="$SCREEN_CLIENT_POSITION"
@@ -108,6 +110,11 @@ configure_screens_ui() {
     local output_list
     read -ra output_list <<< "$(detect_outputs)"
     SCREEN_POS_OUTPUT=$(whiptail --title "Écran Principal (Caissier)" --menu "Sélectionnez le port vidéo de l'écran caissier :" 15 60 5 "${output_list[@]}" 3>&1 1>&2 2>&3)
+    SCREEN_POS_ROTATION=$(whiptail --title "Orientation de l'écran caissier" --menu "Sélectionnez la rotation physique de l'écran caissier :" 15 65 4 \
+            "normal" "Paysage standard (0°)" \
+            "inverted" "Paysage inversé / tête en bas (180°)" \
+            "left" "Portrait - tourné à gauche (90°)" \
+            "right" "Portrait - tourné à droite (270°)" 3>&1 1>&2 2>&3)
 
     if whiptail --title "Second Écran (Client)" --yesno "Activer un second écran pour l'affichage client ?" 10 60; then
         ENABLE_CLIENT_SCREEN=true
