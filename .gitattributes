@@ -1,0 +1,17 @@
+# Forcer les fins de ligne Unix (LF) pour tous les fichiers texte du projet Linux
+* text=auto eol=lf
+
+# Garantir explicitement LF et éviter toute altération sur les scripts et configs
+*.sh text eol=lf
+*.conf text eol=lf
+*.example text eol=lf
+*.tpl text eol=lf
+*.cfg text eol=lf
+*.js text eol=lf
+*.json text eol=lf
+*.xml text eol=lf
+*.md text eol=lf
+
+# Ne jamais modifier les images binaires
+*.png binary
+*.jpg binary

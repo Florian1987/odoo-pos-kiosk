@@ -1,0 +1,31 @@
+# ==============================================================================
+# Configuration centrale du terminal Odoo 18 POS Kiosk (/etc/kiosk.conf)
+# ==============================================================================
+
+# --- UTILISATEURS SYSTÈME ---
+KIOSK_USER="kiosk"
+ADMIN_USER="si"
+
+# --- APPLICATION ODOO ---
+URL_POS="https://odoo.com"
+# Ouvrir automatiquement la fenêtre d'affichage client à l'ouverture de la caisse
+AUTO_OPEN_CLIENT_DISPLAY=false
+
+# --- AFFICHAGE & ÉCRANS ---
+SCREEN_POS_OUTPUT="HDMI-1"
+ENABLE_CLIENT_SCREEN=true
+SCREEN_CLIENT_OUTPUT="HDMI-2"
+SCREEN_CLIENT_POSITION="right-of"   # Valeurs : right-of, left-of, above, below
+SCREEN_CLIENT_ROTATION="normal"     # Valeurs : normal (0°), inverted (180°), left (90° gauche), right (90° droite)
+STANDBY_IMAGE="/etc/kiosk-assets/standby.png"
+STANDBY_IMAGE_PORTRAIT="/etc/kiosk-assets/standby-portrait.png"
+
+# --- PÉRIPHÉRIQUES ---
+# Active le pilote tactile et restreint la surface tactile à l'écran caissier
+ENABLE_TOUCHSCREEN=true
+# Installe CUPS et active l'impression silencieuse Firefox (pour imprimante USB)
+ENABLE_USB_PRINTER=false
+
+# --- PARAMÈTRES AVANCÉS (TIMINGS) ---
+XRANDR_SETTLE_DELAY=1
+WINDOW_WATCH_INTERVAL=1

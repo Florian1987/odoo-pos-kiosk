@@ -1,0 +1,11 @@
+user_pref("dom.disable_open_during_load", false);
+user_pref("browser.link.open_newwindow", 2);
+user_pref("browser.link.open_newwindow.restriction", 0);
+user_pref("dom.popup_maximum", 10);
+user_pref("browser.sessionstore.resume_from_crash", false);
+user_pref("browser.shell.checkDefaultBrowser", false);
+user_pref("toolkit.startup.max_resumed_crashes", -1);
+user_pref("signon.rememberSignons", true);
+user_pref("signon.autofillForms", true);
+user_pref("signon.autofillForms.http", true);
+user_pref("signon.generation.enabled", false);

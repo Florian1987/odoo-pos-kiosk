@@ -1,0 +1,12 @@
+{
+  "policies": {
+    "DisableDeveloperTools": true,
+    "DisablePrivateBrowsing": true,
+    "DisableProfileImport": true,
+    "PasswordManagerEnabled": true,
+    "OfferToSaveLogins": true,
+    "BlockAboutConfig": true,
+    "BlockAboutProfiles": true,
+    "BlockAboutSupport": true
+  }
+}

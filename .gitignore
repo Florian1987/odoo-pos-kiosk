@@ -1,0 +1,17 @@
+# Local config
+kiosk.conf
+*.local.conf
+
+# Override assets
+assets/*.png
+assets/*.jpg
+!assets/*-default.png
+
+# IDEs & Systems
+.idea/
+*.iml
+.vscode/
+.DS_Store
+Thumbs.db
+*~
+*.bak
