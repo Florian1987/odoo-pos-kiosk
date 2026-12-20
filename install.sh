@@ -49,19 +49,18 @@ fi
 
 # Détection des sorties vidéo connectées via sysfs
 detect_outputs() {
-    local outputs=()
+    local found=0
     for p in /sys/class/drm/card*-*; do
         if [ -f "$p/status" ] && [ "$(cat "$p/status" 2>/dev/null)" = "connected" ]; then
-            # Convertir card0-HDMI-A-1 -> HDMI-1, card0-DP-1 -> DP-1
             local raw_name
             raw_name=$(basename "$p" | sed -E 's/^card[0-9]+-//; s/-A-/-/')
-            outputs+=("$raw_name" "Écran connecté")
+            printf "%s\n%s\n" "$raw_name" "Écran connecté"
+            found=1
         fi
     done
-    if [ ${#outputs[@]} -eq 0 ]; then
-        outputs=("HDMI-1" "Port par défaut 1" "HDMI-2" "Port par défaut 2" "DP-1" "DisplayPort 1")
+    if [ "$found" -eq 0 ]; then
+        printf "%s\n%s\n" "HDMI-1" "Port par défaut 1" "HDMI-2" "Port par défaut 2" "DP-1" "DisplayPort 1"
     fi
-    echo "${outputs[@]}"
 }
 save_config() {
     cat << EOF > "$CONF_FILE"
@@ -107,8 +106,8 @@ configure_odoo_ui() {
 }
 
 configure_screens_ui() {
-    local output_list
-    read -ra output_list <<< "$(detect_outputs)"
+    local output_list=()
+    mapfile -t output_list < <(detect_outputs)
     SCREEN_POS_OUTPUT=$(whiptail --title "Écran Principal (Caissier)" --menu "Sélectionnez le port vidéo de l'écran caissier :" 15 60 5 "${output_list[@]}" 3>&1 1>&2 2>&3)
     SCREEN_POS_ROTATION=$(whiptail --title "Orientation de l'écran caissier" --menu "Sélectionnez la rotation physique de l'écran caissier :" 15 65 4 \
             "normal" "Paysage standard (0°)" \
@@ -152,7 +151,7 @@ apply_system_configuration() {
     echo ">>> Installation des paquets système requis..."
     export DEBIAN_FRONTEND=noninteractive
     apt-get update
-    local pkgs=(xserver-xorg xserver-xorg-legacy x11-xserver-utils xinit openbox firefox-esr wmctrl xdotool dbus-x11 libpam-systemd feh numlockx xterm sudo openssh-server systemd-timesyncd)
+    local pkgs=(xserver-xorg xserver-xorg-legacy x11-xserver-utils xinit openbox firefox-esr wmctrl xdotool dbus-x11 libpam-systemd xwallpaper numlockx xterm sudo openssh-server systemd-timesyncd)
 
     if [ "$ENABLE_TOUCHSCREEN" = "true" ]; then
         pkgs+=(xserver-xorg-input-libinput xinput)

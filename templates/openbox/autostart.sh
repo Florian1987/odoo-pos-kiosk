@@ -16,16 +16,24 @@ numlockx on 2>/dev/null || true
 
 sleep "${XRANDR_SETTLE_DELAY:-1}"
 
-# 2. Sélection des images d'attente selon l'orientation de chaque écran
-select_standby_image() {
-  local rotation="$1"
-  if [ "$rotation" = "left" ] || [ "$rotation" = "right" ]; then
+# 2. Détecter les dimensions réelles (après rotation) et choisir l'image adaptée à chaque écran
+get_output_res() {
+  xrandr | grep "^$1 connected" | grep -oE '[0-9]+x[0-9]+' | head -n1
+}
+
+select_image_for_screen() {
+  res="$1"
+  w=$(echo "$res" | cut -d'x' -f1)
+  h=$(echo "$res" | cut -d'x' -f2)
+
+  if [ -n "$w" ] && [ -n "$h" ] && [ "$w" -lt "$h" ]; then
     if [ -n "$STANDBY_IMAGE_PORTRAIT" ] && [ -s "$STANDBY_IMAGE_PORTRAIT" ]; then
       echo "$STANDBY_IMAGE_PORTRAIT"; return
     elif [ -s "/etc/kiosk-assets/standby-portrait-default.png" ]; then
       echo "/etc/kiosk-assets/standby-portrait-default.png"; return
     fi
   fi
+
   if [ -n "$STANDBY_IMAGE" ] && [ -s "$STANDBY_IMAGE" ]; then
     echo "$STANDBY_IMAGE"
   elif [ -s "/etc/kiosk-assets/standby-default.png" ]; then
@@ -33,16 +41,27 @@ select_standby_image() {
   fi
 }
 
-IMG_POS=$(select_standby_image "${SCREEN_POS_ROTATION:-normal}")
-IMG_CLIENT=$(select_standby_image "${SCREEN_CLIENT_ROTATION:-normal}")
 
-if [ -n "$IMG_POS" ]; then
-  if [ "$ENABLE_CLIENT_SCREEN" = "true" ] && [ -n "$IMG_CLIENT" ]; then
-    feh --bg-fill "$IMG_POS" "$IMG_CLIENT" &
-  else
-    feh --bg-fill "$IMG_POS" &
+POS_RES=$(get_output_res "$SCREEN_POS_OUTPUT")
+POS_WIDTH=$(echo "$POS_RES" | cut -d'x' -f1)
+IMG_POS=$(select_image_for_screen "$POS_RES")
+
+if [ "$ENABLE_CLIENT_SCREEN" = "true" ]; then
+  CLIENT_RES=$(get_output_res "$SCREEN_CLIENT_OUTPUT")
+  CLIENT_WIDTH=$(echo "$CLIENT_RES" | cut -d'x' -f1)
+  CLIENT_HEIGHT=$(echo "$CLIENT_RES" | cut -d'x' -f2)
+  IMG_CLIENT=$(select_image_for_screen "$CLIENT_RES")
+
+  if [ -n "$IMG_POS" ] && [ -n "$IMG_CLIENT" ]; then
+    xwallpaper --output "$SCREEN_POS_OUTPUT" --zoom "$IMG_POS" \
+               --output "$SCREEN_CLIENT_OUTPUT" --zoom "$IMG_CLIENT"
+  fi
+else
+  if [ -n "$IMG_POS" ]; then
+    xwallpaper --output "$SCREEN_POS_OUTPUT" --zoom "$IMG_POS"
   fi
 fi
+
 
 # 3. Calibrage automatique des dalles tactiles USB sur l'écran caissier (suit automatiquement la rotation)
 if [ "$ENABLE_TOUCHSCREEN" = "true" ]; then
@@ -83,7 +102,10 @@ if [ "$ENABLE_CLIENT_SCREEN" = "true" ]; then
             MOVED_WINDOWS="$MOVED_WINDOWS $WIN_CLIENT"
             ;;
         esac
+      else
+        MOVED_WINDOWS=""
       fi
     done
   ) &
 fi
+
